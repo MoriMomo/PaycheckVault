@@ -7,3 +7,6 @@ artifacts
 notes.txt
 graphify-out/
 .vibe-wise/
+.fallow/
+frontend/.fallow/
+plugin/

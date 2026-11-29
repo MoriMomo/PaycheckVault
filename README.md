@@ -106,9 +106,9 @@ The telemetry table above measures latency across 5 loops; this table breaks dow
 | Step | Network | Action / Event | Transaction Hash |
 | :--- | :--- | :--- | :--- |
 | **0. Bind Vault** | Reactive Lasna (`5318007`) | `setDestinationVault(0xed18...f0b3)` | [`0x7002b17e4083fac691620f6807e6074b520ac74ddb8124f4820fb31cfba12860`](https://lasna.reactscan.net/tx/0x7002b17e4083fac691620f6807e6074b520ac74ddb8124f4820fb31cfba12860) |
-| **1. Origin Inflow** | Ethereum Sepolia (`11155111`) | `WETH.transfer(..., 1.0 WETH)` | [`0x60c423124030d83e8d8947c4553050e09223d852c09f39664e5df2613fb7a48c`](https://sepolia.etherscan.io/tx/0x60c423124030d83e8d8947c4553050e09223d852c09f39664e5df2613fb7a48c) |
-| **2. Reactive Execution** | Reactive Lasna (`5318007`) | `react()` -> `PaycheckTriggered` + `PaycheckAccepted` | [`0x6c7b7167826d8569a8f2cb5f9933568ea5d73b855d56f50004f01a04b20be0c6`](https://lasna.reactscan.net/tx/0x6c7b7167826d8569a8f2cb5f9933568ea5d73b855d56f50004f01a04b20be0c6) |
-| **3. Base Settlement** | Base Sepolia (`84532`) | `MultiBucketAllocated` (`+1,250 USDC`, `+750 sUSDC`, `0.2 WETH` kept) + `PaycheckSettled` | [`0xa9852b7fa4cfa8474f99891fb9940ec0780ddc6d414ddebd9db4cf2576525220`](https://sepolia.basescan.org/tx/0xa9852b7fa4cfa8474f99891fb9940ec0780ddc6d414ddebd9db4cf2576525220) |
+| **1. Origin Inflow** | Ethereum Sepolia (`11155111`) | `WETH.transfer(..., 0.25 WETH)` | [`0x5012fc15672f9c79ba19a2459b8c679f7a20e180d80595bf9e4935c670e01bab`](https://sepolia.etherscan.io/tx/0x5012fc15672f9c79ba19a2459b8c679f7a20e180d80595bf9e4935c670e01bab) |
+| **2. Reactive Execution** | Reactive Lasna (`5318007`) | `react()` -> `PaycheckTriggered` + `PaycheckAccepted` | [`0x9c9baa55e4d55341a7d65c44b4674941e80ce1863d5dc646f8ca294ebe0bfde2`](https://lasna.reactscan.net/tx/0x9c9baa55e4d55341a7d65c44b4674941e80ce1863d5dc646f8ca294ebe0bfde2) |
+| **3. Base Settlement** | Base Sepolia (`84532`) | `MultiBucketAllocated` + `PaycheckSettled` | [`0x7297fcd479ec70b2cd756bd69225c2878192bc7ab206f0296723a7bbfa2cff9f`](https://sepolia.basescan.org/tx/0x7297fcd479ec70b2cd756bd69225c2878192bc7ab206f0296723a7bbfa2cff9f) |
 
 ---
 

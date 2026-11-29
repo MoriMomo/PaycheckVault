@@ -63,21 +63,21 @@ const README_TX_HASHES = [
     emitter: deployment.sepolia.token,
     event: "event Transfer(address indexed from,address indexed to,uint256 amount)",
     network: "sepolia",
-    hash: "0x60c423124030d83e8d8947c4553050e09223d852c09f39664e5df2613fb7a48c",
+    hash: "0x5012fc15672f9c79ba19a2459b8c679f7a20e180d80595bf9e4935c670e01bab",
   },
   {
     step: "2. Reactive Execution",
     emitter: deployment.lasna.reactive,
     event: "event PaycheckTriggered(address indexed recipient,uint256 indexed amount,address indexed destinationVault,uint256 timestamp)",
     network: "lasna",
-    hash: "0x6c7b7167826d8569a8f2cb5f9933568ea5d73b855d56f50004f01a04b20be0c6",
+    hash: "0x9c9baa55e4d55341a7d65c44b4674941e80ce1863d5dc646f8ca294ebe0bfde2",
   },
   {
     step: "3. Base Settlement",
     emitter: deployment.baseSepolia.vault,
     event: "event MultiBucketAllocated(address indexed recipient,address indexed caller,uint256 totalProcessed,uint256 stableOut,uint256 yieldOut,uint256 retainedIn,uint256 timestamp)",
     network: "baseSepolia",
-    hash: "0xa9852b7fa4cfa8474f99891fb9940ec0780ddc6d414ddebd9db4cf2576525220",
+    hash: "0x7297fcd479ec70b2cd756bd69225c2878192bc7ab206f0296723a7bbfa2cff9f",
   },
 ];
 
