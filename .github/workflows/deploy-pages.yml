@@ -3,6 +3,8 @@ name: Deploy Frontend to GitHub Pages
 on:
   push:
     branches: [master]
+  pull_request:
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +44,9 @@ jobs:
         working-directory: .
         run: npm test
 
+      - name: Typecheck frontend
+        run: npm run typecheck
+
       - name: Lint frontend
         run: npm run lint
 
@@ -54,6 +59,7 @@ jobs:
           path: frontend/dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

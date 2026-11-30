@@ -87,6 +87,7 @@ export default function DashboardPage({
   onSavePolicy,
   loopPhase,
   activeTxHash,
+  activeTxChain,
   onExecutePaycheck,
   isLoadingBalances,
   onRefreshBalances,
@@ -119,10 +120,10 @@ export default function DashboardPage({
 
   // Live Base Sepolia portfolio share calculation
   const wethUsdValue = animatedWETH * CONFIG.ethUsdRate;
-  const totalPortfolioUsd = Math.max(1, animatedUSDC + animatedYieldUSDC + wethUsdValue);
-  const actualStableShare = Math.round((animatedUSDC / totalPortfolioUsd) * 100);
-  const actualYieldShare = Math.round((animatedYieldUSDC / totalPortfolioUsd) * 100);
-  const actualWethShare = Math.max(0, 100 - actualStableShare - actualYieldShare);
+  const rawTotalPortfolioUsd = animatedUSDC + animatedYieldUSDC + wethUsdValue;
+  const actualStableShare = rawTotalPortfolioUsd > 0 ? Math.round((animatedUSDC / rawTotalPortfolioUsd) * 100) : 0;
+  const actualYieldShare = rawTotalPortfolioUsd > 0 ? Math.round((animatedYieldUSDC / rawTotalPortfolioUsd) * 100) : 0;
+  const actualWethShare = rawTotalPortfolioUsd > 0 ? Math.max(0, 100 - actualStableShare - actualYieldShare) : 0;
 
   const bucketItems = [
     {
@@ -285,7 +286,7 @@ export default function DashboardPage({
           <div className="flex items-center gap-3">
             {activeTxHash && (
               <a
-                href={`${CONFIG.sepolia.explorer}/tx/${activeTxHash}`}
+                href={`${(activeTxChain === 'baseSepolia' ? CONFIG.baseSepolia.explorer : CONFIG.sepolia.explorer)}/tx/${activeTxHash}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 text-[#FAEB92] hover:underline font-mono text-xs"
@@ -471,7 +472,7 @@ export default function DashboardPage({
               <div>
                 <h2 className="text-base font-medium text-[#ededed]">Runway composition</h2>
                 <p className="text-xs text-[#8e8999] font-mono tabular-nums mt-1">
-                  ${Math.round(totalPortfolioUsd).toLocaleString('en-US')} total Base Sepolia vault slice
+                  ${Math.round(rawTotalPortfolioUsd).toLocaleString('en-US')} total Base Sepolia vault slice
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -781,12 +782,12 @@ export default function DashboardPage({
                     <div className="flex items-center gap-2 font-mono text-xs">
                       {item.originFullTx ? (
                         <a
-                          href={`${CONFIG.sepolia.explorer}/tx/${item.originFullTx}`}
+                          href={`${(item.originChain === 'baseSepolia' ? CONFIG.baseSepolia.explorer : CONFIG.sepolia.explorer)}/tx/${item.originFullTx}`}
                           target="_blank"
                           rel="noreferrer"
                           className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#1c1922] text-[#ededed] hover:text-[#FAEB92]"
                         >
-                          <span>Sepolia</span>
+                          <span>{item.originChain === 'baseSepolia' ? 'Base Origin' : 'Sepolia'}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                         </a>
                       ) : (
@@ -972,9 +973,13 @@ export default function DashboardPage({
                     onChange={(e) => setMaxCapWeth(Number(e.target.value))}
                     className="w-full h-9 bg-[#1c1922] border border-white/[0.08] rounded-lg px-3 font-mono text-xs text-[#ededed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAEB92]"
                   >
+                    <option value={0}>No cap (unlimited)</option>
                     <option value={2}>2.0 WETH</option>
                     <option value={5}>5.0 WETH</option>
                     <option value={10}>10.0 WETH</option>
+                    {![0, 2, 5, 10].includes(maxCapWeth) && (
+                      <option value={maxCapWeth}>{maxCapWeth} WETH (custom)</option>
+                    )}
                   </select>
                 </div>
 
@@ -988,9 +993,13 @@ export default function DashboardPage({
                     onChange={(e) => setSlippageFloorUsd(Number(e.target.value))}
                     className="w-full h-9 bg-[#1c1922] border border-white/[0.08] rounded-lg px-3 font-mono text-xs text-[#ededed] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FAEB92]"
                   >
+                    <option value={0}>No floor (disabled)</option>
                     <option value={1800}>$1,800 / ETH</option>
                     <option value={2000}>$2,000 / ETH</option>
                     <option value={2250}>$2,250 / ETH</option>
+                    {![0, 1800, 2000, 2250].includes(slippageFloorUsd) && (
+                      <option value={slippageFloorUsd}>${slippageFloorUsd.toLocaleString('en-US')} / ETH (custom)</option>
+                    )}
                   </select>
                 </div>
               </div>

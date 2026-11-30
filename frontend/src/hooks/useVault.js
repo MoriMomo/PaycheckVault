@@ -76,7 +76,21 @@ function mergeActivities(freshLogs, cachedItems) {
   for (const fresh of freshLogs) {
     const key = fresh.destFullTx || fresh.lasnaFullTx || fresh.originFullTx || fresh.id;
     const existing = byKey.get(key);
-    merged.push(existing ? { ...existing, ...fresh } : fresh);
+    if (existing) {
+      merged.push({
+        ...existing,
+        ...fresh,
+        time: existing.time && existing.time !== 'On-chain' ? existing.time : fresh.time,
+        originTx: existing.originFullTx ? existing.originTx : fresh.originTx,
+        originFullTx: existing.originFullTx || fresh.originFullTx,
+        originChain: existing.originChain || fresh.originChain,
+        lasnaFullTx: existing.lasnaFullTx || fresh.lasnaFullTx,
+        lasnaSignal: existing.lasnaFullTx ? existing.lasnaSignal : fresh.lasnaSignal,
+        status: existing.status === 'success' || existing.status === 'filtered' ? existing.status : fresh.status,
+      });
+    } else {
+      merged.push(fresh);
+    }
     seen.add(key);
   }
   for (const [key, item] of byKey.entries()) {
@@ -84,6 +98,50 @@ function mergeActivities(freshLogs, cachedItems) {
   }
   return merged.slice(0, MAX_ACTIVITIES);
 }
+
+const SAMPLE_PREVIEW_ACTIVITIES = [
+  {
+    id: 'sample-sepolia-10',
+    time: '1s E2E (Verified)',
+    inflow: '+0.25 WETH ($625)',
+    originTx: '0x5012fc...01bab',
+    originFullTx: '0x5012fc15672f9c79ba19a2459b8c679f7a20e180d80595bf9e4935c670e01bab',
+    originChain: 'sepolia',
+    lasnaSignal: 'PaycheckTriggered',
+    lasnaFullTx: '0x9c9baa55e4d55341a7d65c44b4674941e80ce1863d5dc646f8ca294ebe0bfde2',
+    destSwap: '+312 USDC reserve · +187 sUSDC yield · +0.05 WETH kept',
+    destTx: '0x7297fc...2cff9f',
+    destFullTx: '0x7297fcd479ec70b2cd756bd69225c2878192bc7ab206f0296723a7bbfa2cff9f',
+    status: 'success',
+  },
+  {
+    id: 'sample-base-15',
+    time: '1s E2E (Auto-Pull)',
+    inflow: '+0.35 WETH ($875)',
+    originTx: '0xe57d6a...805d7',
+    originFullTx: '0xe57d6a5a4b9abead8ccbb4bd8e3add3297ac39adc7505550c3371a99de2805d7',
+    originChain: 'baseSepolia',
+    lasnaSignal: 'PaycheckTriggered',
+    lasnaFullTx: '0x4e401c29f754ebf290b15c191f8b4803b7b28326dab902bfbc24c31464624e53',
+    destSwap: '+437 USDC reserve · +262 sUSDC yield · +0.07 WETH kept',
+    destTx: '0x0417a3...079bee',
+    destFullTx: '0x0417a3b11627f9c798c5ac558c41cffcd59f76a2c1e95b87427a8016ec079bee',
+    status: 'success',
+  },
+  {
+    id: 'sample-dust-proof',
+    time: 'Lasna firewall',
+    inflow: '+0.002 WETH ($5)',
+    originTx: '0x5d8c9b...7a9ea',
+    originFullTx: '0x5d8c9bf75d5932c11382eb12a5336ac89c4212ec4acd713168202082e537a9ea',
+    originChain: 'sepolia',
+    lasnaSignal: 'DUST_THRESHOLD',
+    lasnaFullTx: '0x5b0aeb74a34f51b813455cbdd149db85b219af41af536856512504ae96434153',
+    destSwap: 'Callback suppressed on Lasna (relayer gas saved)',
+    destTx: '-',
+    status: 'filtered',
+  },
+];
 
 function formatTxError(err, fallback = 'Transaction failed') {
   if (err?.code === 'ACTION_REJECTED' || err?.code === 4001) {
@@ -158,6 +216,7 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
 
   const [loopPhase, setLoopPhase] = useState('idle');
   const [activeTxHash, setActiveTxHash] = useState(null);
+  const [activeTxChain, setActiveTxChain] = useState('sepolia');
   const [activities, setActivities] = useState([]);
   const [protocolTvl, setProtocolTvl] = useState({ usdc: 0, sUsdc: 0, weth: 0 });
   const [previewAddress, setPreviewAddress] = useState(null);
@@ -255,7 +314,7 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
         return;
       }
 
-      setIsLoadingBalances(true);
+      if (syncControls) setIsLoadingBalances(true);
       try {
         const sepToken = new ethers.Contract(CONFIG.sepolia.wethAddress || CONFIG.sepolia.usdcAddress, ERC20_ABI, sepoliaReadProvider);
         const baseWeth = new ethers.Contract(CONFIG.baseSepolia.wethAddress, ERC20_ABI, baseSepoliaReadProvider);
@@ -353,11 +412,21 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
         if (reqId !== fetchSeqRef.current) return;
 
         if (freshLogs.length > 0) {
-          const merged = mergeActivities(freshLogs, loadCachedActivities(targetUser));
+          const cached = loadCachedActivities(targetUser);
+          const baseList =
+            cached.length === 0 && targetUser.toLowerCase() === CONFIG.deployerRvmId.toLowerCase()
+              ? SAMPLE_PREVIEW_ACTIVITIES
+              : cached;
+          const merged = mergeActivities(freshLogs, baseList);
           setActivities(merged);
           saveCachedActivities(targetUser, merged);
         } else if (syncControls) {
-          setActivities(loadCachedActivities(targetUser));
+          const cached = loadCachedActivities(targetUser);
+          if (cached.length === 0 && targetUser.toLowerCase() === CONFIG.deployerRvmId.toLowerCase()) {
+            setActivities(SAMPLE_PREVIEW_ACTIVITIES);
+          } else {
+            setActivities(cached);
+          }
         }
 
         setLastUpdated(Date.now());
@@ -528,6 +597,16 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
         const vault = new ethers.Contract(CONFIG.baseSepolia.vaultAddress, VAULT_ABI, signer);
         const amt = ethers.parseUnits(amountWeth.toString(), 18);
 
+        const baseBalance = await weth.balanceOf(walletAddress);
+        if (baseBalance < amt) {
+          showToast(
+            'Insufficient Base WETH',
+            `Need ${amountWeth} Base WETH (you have ${Number(ethers.formatEther(baseBalance)).toFixed(2)}). Click "Mint Test WETH" on Base Sepolia first.`,
+            'warn'
+          );
+          return;
+        }
+
         const currentAllowance = await weth.allowance(walletAddress, CONFIG.baseSepolia.vaultAddress);
         if (currentAllowance < amt) {
           showToast('Approve Base WETH', 'Confirm token approval for PaycheckVault');
@@ -609,13 +688,52 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
       ? CONFIG.baseSepolia.wethAddress
       : CONFIG.sepolia.wethAddress || CONFIG.sepolia.usdcAddress;
     const isDustTest = wethAmount < minThresholdWeth;
-    if (!isDustTest && vaultWeth <= 0 && !isAutoSplitEnabled) {
-      showToast(
-        'Enable Auto-Split or deposit WETH',
-        'Click "Enable Auto-Split" (1-time approval) or deposit Base WETH below so PaycheckVault can split your payout.',
-        'warn'
-      );
-      return;
+    const transferAmount = ethers.parseUnits(wethAmount.toString(), 18);
+
+    // Upfront balance & Base liquidity checks prevent permanent paycheckId lockout and silent partial splits
+    try {
+      const originReadProvider = isBaseOrigin ? baseSepoliaReadProvider : sepoliaReadProvider;
+      const originReadToken = new ethers.Contract(originTokenAddr, ERC20_ABI, originReadProvider);
+      const originBal = await originReadToken.balanceOf(originWallet);
+      if (originBal < transferAmount) {
+        showToast(
+          `Insufficient ${originNet.chainName} WETH`,
+          `Need ${wethAmount} WETH on ${originNet.chainName} (balance: ${Number(ethers.formatEther(originBal)).toFixed(3)}). Mint Test WETH first.`,
+          'warn'
+        );
+        return;
+      }
+
+      if (!isDustTest) {
+        const baseVaultRead = new ethers.Contract(CONFIG.baseSepolia.vaultAddress, VAULT_ABI, baseSepoliaReadProvider);
+        const baseWethRead = new ethers.Contract(CONFIG.baseSepolia.wethAddress, ERC20_ABI, baseSepoliaReadProvider);
+        const [vaultBal, baseWalletBal, baseAllowance, policyTuple] = await Promise.all([
+          baseVaultRead.balances(originWallet),
+          baseWethRead.balanceOf(originWallet),
+          baseWethRead.allowance(originWallet, CONFIG.baseSepolia.vaultAddress),
+          baseVaultRead.getPolicy(originWallet),
+        ]);
+        const cap = policyTuple.maxSingleAllocation;
+        const effectiveNeeded = cap > 0n && transferAmount > cap ? cap : transferAmount;
+        const pullable = baseWalletBal < baseAllowance ? baseWalletBal : baseAllowance;
+        const availableBaseWeth = vaultBal.weth + pullable;
+        if (availableBaseWeth < effectiveNeeded) {
+          const needStr = Number(ethers.formatEther(effectiveNeeded)).toFixed(2);
+          const availStr = Number(ethers.formatEther(availableBaseWeth)).toFixed(2);
+          const hint =
+            baseAllowance < effectiveNeeded && baseWalletBal >= effectiveNeeded - vaultBal.weth
+              ? 'Click "Enable Auto-Split" first.'
+              : 'Mint/deposit Base WETH or enable Auto-Split first.';
+          showToast(
+            'Insufficient Base liquidity for split',
+            `Paycheck needs ${needStr} WETH on Base Sepolia (vault + pullable = ${availStr} WETH). ${hint}`,
+            'warn'
+          );
+          return;
+        }
+      }
+    } catch {
+      // Allow user to proceed if read-only RPC check fails transiently
     }
 
     if (currentChainId !== originNet.chainId) {
@@ -636,10 +754,9 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
       const signer = await provider.getSigner();
       const originToken = new ethers.Contract(originTokenAddr, ERC20_ABI, signer);
 
-      const transferAmount = ethers.parseUnits(wethAmount.toString(), 18);
       showToast('Confirm inflow in wallet', `Sending ${wethAmount} WETH on ${originNet.chainName} to trigger Reactive loop`);
-
       const tx = await originToken.transfer(originWallet, transferAmount);
+      setActiveTxChain(sourceChain);
       setActiveTxHash(tx.hash);
       showToast(`${originNet.chainName} tx broadcasted`, `Tx ${tx.hash.slice(0, 10)}... waiting for confirmation`);
 
@@ -662,6 +779,7 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
             inflow: `+${wethAmount.toFixed(decimals)} WETH ($${usdValue.toLocaleString()})`,
             originTx: `${tx.hash.slice(0, 6)}...${tx.hash.slice(-4)}`,
             originFullTx: tx.hash,
+            originChain: sourceChain,
             lasnaSignal: isDustTest ? `Checking (< ${minThresholdWeth} WETH)` : 'Checking Lasna Omni',
             destSwap: isDustTest
               ? 'Waiting for Lasna anti-dust verification'
@@ -821,7 +939,7 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
             saveCachedActivities(originWallet, updated);
             return updated;
           });
-          showToast('Outcome unverified', 'Sepolia transfer confirmed. No matching outcome observed for this paycheck.', 'warn');
+          showToast('Outcome unverified', `${originNet.chainName} transfer confirmed. No matching outcome observed for this paycheck.`, 'warn');
           return;
         }
         pollTimerRef.current = setTimeout(pollStep, 2500);
@@ -872,6 +990,7 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
     pendingLasnaWeth,
     loopPhase,
     activeTxHash,
+    activeTxChain,
     activities,
     refreshBalances: () => {
       fetchProtocolTvl();

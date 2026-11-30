@@ -38,7 +38,7 @@ async function main() {
   console.log("SUCCESS! Faucet transaction confirmed.");
   console.log("The Reactive Network relayer is now crediting ~0.5 lREACT");
   console.log(`to your address (${signer.address}) on Lasna!`);
-  console.log("Check balance on Lasna explorer: https://lasna.reactivescan.net/address/" + signer.address);
+  console.log("Check balance on Lasna explorer: https://lasna.reactscan.net/address/" + signer.address);
   console.log("========================================================");
 }
 

@@ -1,7 +1,7 @@
 const deployment = require("./frontend/src/config/deployment.json");
 
 /**
- * SINGLE SOURCE OF TRUTH for the live PaycheckVault v3 testnet deployment.
+ * SINGLE SOURCE OF TRUTH for the live PaycheckVault v4 testnet deployment.
  *
  * Read-only consumer scripts (check-balances.js, preflight.js) import from here
  * so contract addresses can never drift between scripts again. Every value can
@@ -23,7 +23,7 @@ const ADDRESSES = {
     token: env.SEPOLIA_TOKEN_ADDRESS || deployment.sepolia.token,
     // Official Reactive Network Sepolia faucet (send ETH -> receive lREACT on Lasna)
     faucet: env.SEPOLIA_FAUCET_CONTRACT || "0x9b9BB25f1A81078C544C829c5EB7822d747Cf434",
-    monitoredRecipient: env.SEPOLIA_MONITORED_RECIPIENT || "0x18634B5266369a482836328b8954E67918e5255a",
+    monitoredRecipient: env.SEPOLIA_MONITORED_RECIPIENT || "",
   },
   lasna: {
     chainId: 5318007,

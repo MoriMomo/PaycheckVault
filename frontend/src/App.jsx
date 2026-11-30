@@ -172,6 +172,7 @@ export default function App() {
               onSavePolicy={vault.savePolicyOnChain}
               loopPhase={vault.loopPhase}
               activeTxHash={vault.activeTxHash}
+              activeTxChain={vault.activeTxChain}
               onExecutePaycheck={vault.executeRealPaycheck}
               isLoadingBalances={vault.isLoadingBalances}
               onRefreshBalances={vault.refreshBalances}
@@ -199,6 +200,7 @@ export default function App() {
               }}
               tagline="Autonomous cross-chain treasury routing on Reactive Network"
               newsletter={false}
+              socials={[]}
               palette={FOOTER_PALETTE}
               columns={[
                 {

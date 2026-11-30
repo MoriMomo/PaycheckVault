@@ -46,7 +46,6 @@ End-to-end latency is measured from `block.timestamp` (Origin inflow block → B
 ### Production Roadmap (Next Steps)
 - **Self-Refueling Gas Loop:** Auto-route a small bps slice of settled inflows/yield into Lasna `REACT` and Base callback `ETH` so contracts never run dry.
 - **Cross-Chain Bridge / Intent Settlement:** Pair origin inflows with CCTP or Across intent execution so L1 value bridges alongside the Reactive signal.
-- **Cooldown Accumulation Queue:** Queue rapid inflows arriving inside the 30-second cooldown window instead of suppressing them via `InflowSuppressed`.
 
 ---
 
@@ -83,7 +82,9 @@ End-to-end latency is measured from `block.timestamp` (Origin inflow block → B
 
 ---
 
-## Live Deployed Contracts (Testnet v3 Multi-User Omni)
+## Live Deployed Contracts (Testnet v4 Multi-User Omni)
+
+> Note: `PaycheckReactive` on Lasna (`9,670` code bytes) and `sUSDC` on Base Sepolia (`3,854` code bytes) share `0x58aB359b4aA491C45dd013B580aE0be50Bf4fE14` via deterministic `CREATE` from the same deployer nonce on separate chains; both are independent verified contracts on-chain.
 
 | Chain | Contract / Role | Address | Explorer |
 | :--- | :--- | :--- | :--- |

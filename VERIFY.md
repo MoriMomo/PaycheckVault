@@ -7,6 +7,9 @@
 ## 1. One-Command Live Verification
 
 ```bash
+# 0. Install dependencies
+npm install
+
 # 1. Verify live gas reserves, cross-chain wiring, and proof txs (read-only)
 node scripts/preflight.js
 
@@ -32,6 +35,8 @@ npx hardhat run scripts/send-paycheck.js --network sepolia
 | **Base Sepolia (`84532`)** | `USDC` (Core Reserve) | `0x30A2A3AcD2E5118F50E34A0Ee2e464C5EF8614B0` | [BaseScan](https://sepolia.basescan.org/address/0x30A2A3AcD2E5118F50E34A0Ee2e464C5EF8614B0) |
 | **Base Sepolia (`84532`)** | `sUSDC` (Yield Vault) | `0x58aB359b4aA491C45dd013B580aE0be50Bf4fE14` | [BaseScan](https://sepolia.basescan.org/address/0x58aB359b4aA491C45dd013B580aE0be50Bf4fE14) |
 | **Base Sepolia (`84532`)** | `MockDEX` Router | `0xE4BF9404aA3A6aE552EaD8F91CCC8b68269c4841` | [BaseScan](https://sepolia.basescan.org/address/0xE4BF9404aA3A6aE552EaD8F91CCC8b68269c4841) |
+
+> *Deterministic `CREATE` check:* `0x58aB359b4aA491C45dd013B580aE0be50Bf4fE14` hosts `PaycheckReactive` (`9,670` code bytes) on Reactive Lasna and `sUSDC` (`3,854` code bytes) on Base Sepolia because both deployed at the same deployer nonce on separate chains.
 
 ### Wiring & Subscription Proofs (Lasna)
 - **Bind Destination Vault (`setDestinationVault`):** [`0x7002b17e4083fac691620f6807e6074b520ac74ddb8124f4820fb31cfba12860`](https://lasna.reactscan.net/tx/0x7002b17e4083fac691620f6807e6074b520ac74ddb8124f4820fb31cfba12860)
