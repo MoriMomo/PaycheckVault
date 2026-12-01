@@ -114,3 +114,46 @@ export const DEPLOYED_CONTRACTS = [
     badgeClass: 'text-[#FAEB92]',
   },
 ];
+
+export const BASE_HELPER_CONTRACTS = [
+  {
+    key: 'base-weth',
+    name: 'Base WETH',
+    role: 'Operating Buffer / Auto-Pull Token',
+    chainId: '84532',
+    address: CONFIG.baseSepolia.wethAddress,
+    explorerName: 'BaseScan',
+    explorerUrl: `${CONFIG.baseSepolia.explorer}/address/${CONFIG.baseSepolia.wethAddress}`,
+    titleClass: 'text-[#ededed]',
+  },
+  {
+    key: 'base-usdc',
+    name: 'Base USDC',
+    role: 'Liquid Reserve Bucket',
+    chainId: '84532',
+    address: CONFIG.baseSepolia.usdcAddress,
+    explorerName: 'BaseScan',
+    explorerUrl: `${CONFIG.baseSepolia.explorer}/address/${CONFIG.baseSepolia.usdcAddress}`,
+    titleClass: 'text-[#FAEB92]',
+  },
+  {
+    key: 'base-susdc',
+    name: 'Base sUSDC',
+    role: 'Yield Vault Bucket',
+    chainId: '84532',
+    address: CONFIG.baseSepolia.sUsdcAddress,
+    explorerName: 'BaseScan',
+    explorerUrl: `${CONFIG.baseSepolia.explorer}/address/${CONFIG.baseSepolia.sUsdcAddress}`,
+    titleClass: 'text-[#FF5FCF]',
+  },
+  {
+    key: 'base-dex',
+    name: 'Base MockDEX',
+    role: 'Atomic Swap Router ($2,500/ETH)',
+    chainId: '84532',
+    address: CONFIG.baseSepolia.dexAddress,
+    explorerName: 'BaseScan',
+    explorerUrl: `${CONFIG.baseSepolia.explorer}/address/${CONFIG.baseSepolia.dexAddress}`,
+    titleClass: 'text-[#a8a4b3]',
+  },
+];
