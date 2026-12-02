@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,6 +15,8 @@ import { BASE_HELPER_CONTRACTS, CONFIG, DEPLOYED_CONTRACTS } from '../config/con
 import BagiLogo from './ui/BagiLogo';
 import MicroSlats from './ui/MicroSlats';
 import FoldText from './ui/FoldText';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const SECTION_FOLD_PROPS = {
   foldStyle: 'paper',
@@ -107,6 +111,43 @@ export default function LandingPage({
   loopPhase = 'idle',
 }) {
   const [copiedKey, setCopiedKey] = useState(null);
+  const heroRef = useRef(null);
+  const logoBadgeRef = useRef(null);
+
+  useEffect(() => {
+    if (!heroRef.current || !logoBadgeRef.current) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 768px)', () => {
+      gsap.to(logoBadgeRef.current, {
+        x: '-26vw',
+        scale: 0.85,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    });
+    mm.add('(max-width: 767px)', () => {
+      gsap.to(logoBadgeRef.current, {
+        x: '-14vw',
+        scale: 0.9,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+    });
+
+    return () => mm.revert();
+  }, []);
 
   const wethUsd = protocolTvl.weth * CONFIG.ethUsdRate;
   const rawTotalTvlUsd = protocolTvl.usdc + protocolTvl.sUsdc + wethUsd;
@@ -123,7 +164,7 @@ export default function LandingPage({
   return (
     <div className="space-y-16 pb-16 bg-black text-[#ededed]">
       {/* 1. FULL-SCREEN MICROSLATS HERO WITH CENTERED LOGO */}
-      <section className="relative w-full h-[calc(100vh-3.5rem)] lg:h-screen min-h-[560px] bg-black overflow-hidden">
+      <section ref={heroRef} className="relative w-full h-[calc(100vh-3.5rem)] lg:h-screen min-h-[560px] bg-black overflow-hidden">
         <div className="absolute inset-0 w-full h-full">
           <MicroSlats
             preset="swell"
@@ -146,7 +187,7 @@ export default function LandingPage({
 
         {/* Centered BAGI-BAGI Logo */}
         <div className="relative z-10 h-full w-full flex flex-col items-center justify-center px-4 pointer-events-none">
-          <div className="p-7 sm:p-9 rounded-3xl bg-black/80 border border-white/[0.12] flex flex-col items-center gap-3">
+          <div ref={logoBadgeRef} className="p-7 sm:p-9 rounded-3xl bg-black/80 border border-white/[0.12] flex flex-col items-center gap-3 will-change-transform">
             <BagiLogo className="w-24 h-24 sm:w-32 sm:h-32" />
             <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.28em] text-[#FAEB92]">
               BAGI-BAGI
