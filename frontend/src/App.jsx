@@ -114,10 +114,10 @@ export default function App() {
 
       <div className="lg:pl-64 flex-1 flex flex-col min-w-0">
         <main
-          className={`w-full mx-auto px-6 lg:px-8 flex-1 ${
+          className={`w-full mx-auto flex-1 ${
             activePage === 'app'
-              ? 'max-w-[1440px] pt-20 lg:pt-8 pb-12'
-              : 'max-w-6xl pt-20 lg:pt-10 pb-12'
+              ? 'max-w-[1440px] px-6 lg:px-8 pt-20 lg:pt-8 pb-12'
+              : 'pt-14 lg:pt-0 pb-12'
           }`}
         >
           {activePage === 'landing' ? (

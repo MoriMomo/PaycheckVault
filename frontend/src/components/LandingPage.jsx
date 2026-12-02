@@ -10,6 +10,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { BASE_HELPER_CONTRACTS, CONFIG, DEPLOYED_CONTRACTS } from '../config/contracts';
+import BagiLogo from './ui/BagiLogo';
 import MicroSlats from './ui/MicroSlats';
 import FoldText from './ui/FoldText';
 
@@ -121,40 +122,49 @@ export default function LandingPage({
 
   return (
     <div className="space-y-16 pb-16 bg-black text-[#ededed]">
-      {/* 1. HERO SECTION */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-4">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left: Interactive <MicroSlats /> WebGL Wave */}
-          <div className="lg:col-span-5">
-            <div className="relative w-full h-[360px] sm:h-[440px] lg:h-[540px] bg-black rounded-xl overflow-hidden">
-              <MicroSlats
-                preset="swell"
-                color="#9929EA"
-                glintColor="#FF5FCF"
-                backgroundColor="#000000"
-                slatWidth={10}
-                slatHeight={25}
-                gap={3}
-                roundness={0.75}
-                interactive
-                cursorStrength={1}
-                cursorSize={40}
-                swirl={0}
-                trail={1.4}
-                lean={0}
-                intro
-              />
-            </div>
-          </div>
+      {/* 1. FULL-SCREEN MICROSLATS HERO WITH CENTERED LOGO */}
+      <section className="relative w-full h-[calc(100vh-3.5rem)] lg:h-screen min-h-[560px] bg-black overflow-hidden">
+        <div className="absolute inset-0 w-full h-full">
+          <MicroSlats
+            preset="swell"
+            color="#9929EA"
+            glintColor="#FF5FCF"
+            backgroundColor="#000000"
+            slatWidth={18}
+            slatHeight={44}
+            gap={5}
+            roundness={0.75}
+            interactive
+            cursorStrength={1}
+            cursorSize={55}
+            swirl={0}
+            trail={1.4}
+            lean={0}
+            intro
+          />
+        </div>
 
-          {/* Right: Direct Plain-English Copy, 2 Actions, Live Snapshot */}
-          <div className="lg:col-span-7 space-y-6 lg:border-l lg:border-white/[0.08] lg:pl-10">
+        {/* Centered BAGI-BAGI Logo */}
+        <div className="relative z-10 h-full w-full flex flex-col items-center justify-center px-4 pointer-events-none">
+          <div className="p-7 sm:p-9 rounded-3xl bg-black/80 border border-white/[0.12] flex flex-col items-center gap-3">
+            <BagiLogo className="w-24 h-24 sm:w-32 sm:h-32" />
+            <span className="font-mono text-xs sm:text-sm uppercase tracking-[0.28em] text-[#FAEB92]">
+              BAGI-BAGI
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. PRODUCT INTRO & LIVE SNAPSHOT */}
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-6 space-y-6">
             <div className="space-y-4">
               <div className="font-mono text-xs uppercase tracking-[0.18em] text-[#FAEB92]">
                 BAGI-BAGI
               </div>
 
-              <h1 className="font-display text-[36px] sm:text-[48px] lg:text-[56px] font-medium tracking-[-0.03em] text-[#ededed] leading-[1.05]">
+              <h1 className="font-display text-[36px] sm:text-[48px] lg:text-[54px] font-medium tracking-[-0.03em] text-[#ededed] leading-[1.05]">
                 <FoldText
                   {...SECTION_FOLD_PROPS}
                   trigger="mount"
@@ -185,7 +195,9 @@ export default function LandingPage({
                 <span>How it works</span>
               </a>
             </div>
+          </div>
 
+          <div className="lg:col-span-6">
             {/* Live Protocol TVL & Verified End-to-End Proofs */}
             <div className="bg-[#121016] border border-white/[0.08] rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
