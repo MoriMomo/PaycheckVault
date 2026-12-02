@@ -20,24 +20,88 @@ const STRATEGY_PRESETS = [
 ];
 
 function parsePlainEnglishRule(text, currentStable, currentYield) {
-  const lower = text.toLowerCase();
+  const lower = text.toLowerCase().trim();
+  if (!lower) return null;
+
+  const parseToken = (raw) => {
+    if (!raw) return null;
+    if (raw === 'half') return 50;
+    if (raw === 'all') return 100;
+    return Math.min(100, Math.max(0, Math.round(Number(raw))));
+  };
+
   const pickPct = (re) => {
     const m = lower.match(re);
-    return m ? Math.min(100, Math.max(0, Math.round(Number(m[1])))) : null;
+    return m ? parseToken(m[1]) : null;
   };
-  let nextStable = pickPct(/(\d{1,3})\s*%?\s*(?:in\s+|to\s+)?(?:core\s+)?(?:usdc|stable|reserve)/);
-  let nextYield = pickPct(/(\d{1,3})\s*%?\s*(?:in\s+|to\s+)?(?:susdc|yield|savings)/);
-  const nextWeth = pickPct(/(\d{1,3})\s*%?\s*(?:in\s+|to\s+)?(?:weth|eth|operating)/);
 
-  if (nextStable === null && nextYield === null && nextWeth === null) return null;
-  nextStable = nextStable ?? currentStable;
-  nextYield = nextYield ?? (nextWeth !== null ? Math.max(0, 100 - nextStable - nextWeth) : currentYield);
-  if (nextStable + nextYield > 100) nextYield = Math.max(0, 100 - nextStable);
+  let nextStable = null;
+  let nextYield = null;
+  let nextWeth = null;
 
-  const capMatch = lower.match(/(?:max|cap)\s*(\d+(?:\.\d+)?)\s*weth/);
-  const capVal = capMatch ? [2, 5, 10].reduce((a, b) => (Math.abs(b - Number(capMatch[1])) < Math.abs(a - Number(capMatch[1])) ? b : a)) : null;
-  const floorMatch = lower.match(/(?:floor|slippage)\s*\$?(\d{3,4})/);
-  const floorVal = floorMatch ? [1800, 2000, 2250].reduce((a, b) => (Math.abs(b - Number(floorMatch[1])) < Math.abs(a - Number(floorMatch[1])) ? b : a)) : null;
+  const slashMatch = lower.match(/\b(\d{1,3})\s*\/\s*(\d{1,3})\s*\/\s*(\d{1,3})\b/);
+  if (slashMatch) {
+    const a = parseToken(slashMatch[1]);
+    const b = parseToken(slashMatch[2]);
+    if (a + b <= 100) {
+      nextStable = a;
+      nextYield = b;
+      nextWeth = 100 - a - b;
+    }
+  }
+
+  if (nextStable === null) {
+    nextStable = pickPct(/\b(\d{1,3}|half|all)\s*%?\s*(?:in\s+|to\s+|into\s+)?(?:core\s+)?(?:usdc|stable(?:coin)?|reserve)\b/);
+  }
+  if (nextYield === null) {
+    nextYield = pickPct(/\b(\d{1,3}|half|all)\s*%?\s*(?:in\s+|to\s+|into\s+)?(?:susdc|yield|savings)\b/);
+  }
+  if (nextWeth === null) {
+    nextWeth = pickPct(/\b(\d{1,3}|half|all)\s*%?\s*(?:in\s+|to\s+|into\s+)?(?:weth|eth|operating)\b/);
+  }
+
+  const restMatch = lower.match(/(?:rest|remainder|remaining)\s+(?:in\s+|to\s+|into\s+)?(usdc|stable(?:coin)?|reserve|susdc|yield|savings|weth|eth|operating)\b/);
+  if (restMatch) {
+    const target = restMatch[1];
+    if (/^(usdc|stable|reserve)/.test(target) && nextStable === null) {
+      nextStable = Math.max(0, 100 - (nextYield ?? 0) - (nextWeth ?? 0));
+    } else if (/^(susdc|yield|savings)/.test(target) && nextYield === null) {
+      nextYield = Math.max(0, 100 - (nextStable ?? 0) - (nextWeth ?? 0));
+    } else if (/^(weth|eth|operating)/.test(target) && nextWeth === null) {
+      nextWeth = Math.max(0, 100 - (nextStable ?? 0) - (nextYield ?? 0));
+    }
+  }
+
+  const noCap = /\b(?:no|unlimited|disable)\s+(?:max\s+)?cap\b/.test(lower);
+  const capMatch = lower.match(/\b(?:max|cap)\s*(\d+(?:\.\d+)?)\s*weth\b/);
+  const capVal = noCap ? 0 : capMatch ? Math.max(0, Number(capMatch[1])) : null;
+
+  const noFloor = /\b(?:no|disable)\s+(?:slippage|floor)\b/.test(lower);
+  const floorMatch = lower.match(/\b(?:floor|slippage)\s*\$?(\d{1,4})\b/);
+  const floorVal = noFloor ? 0 : floorMatch ? Math.max(0, Math.round(Number(floorMatch[1]))) : null;
+
+  if (nextStable === null && nextYield === null && nextWeth === null) {
+    if (capVal === null && floorVal === null) return null;
+    return { stable: currentStable, yieldVal: currentYield, capVal, floorVal };
+  }
+
+  if (nextWeth !== null && nextStable === null && nextYield === null) {
+    const remaining = Math.max(0, 100 - nextWeth);
+    const curSum = currentStable + currentYield;
+    if (curSum > 0) {
+      nextStable = Math.round((currentStable / curSum) * remaining);
+      nextYield = remaining - nextStable;
+    } else {
+      nextStable = remaining;
+      nextYield = 0;
+    }
+  } else {
+    nextStable = nextStable ?? currentStable;
+    nextYield = nextYield ?? (nextWeth !== null ? Math.max(0, 100 - nextStable - nextWeth) : currentYield);
+    if (nextStable + nextYield > 100) {
+      nextYield = Math.max(0, 100 - nextStable);
+    }
+  }
 
   return { stable: nextStable, yieldVal: nextYield, capVal, floorVal };
 }
