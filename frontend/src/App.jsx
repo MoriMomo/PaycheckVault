@@ -184,11 +184,11 @@ export default function App() {
         {activePage === 'landing' && (
           <div className="relative w-full mt-12 bg-black">
             <MeadowRiseFooter
-              name="Bagi-Bagi"
+              name="BAGI-BAGI"
               logo={<BagiLogo className="h-5 w-5" />}
               brandHref="#"
-              heading="Send crypto paychecks where they need to go"
-              subheading="Sepolia WETH inflows filtered on Reactive Lasna and split across Base Sepolia buckets"
+              heading="Split incoming crypto paychecks automatically"
+              subheading="BAGI-BAGI watches WETH transfers on Sepolia and Base, filters spam, and splits your payout on Base Sepolia."
               cta={{
                 label: 'Open treasury',
                 href: '#vault-app',
@@ -198,7 +198,7 @@ export default function App() {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 },
               }}
-              tagline="Autonomous cross-chain treasury routing on Reactive Network"
+              tagline="Automatic cross-chain paycheck splitting"
               newsletter={false}
               socials={[]}
               palette={FOOTER_PALETTE}
@@ -217,19 +217,19 @@ export default function App() {
                     { label: 'Documentation', href: 'https://dev.reactive.network/' },
                     { label: 'Lasna ReactScan', href: 'https://lasna.reactscan.net/' },
                     { label: 'Ecosystem', href: 'https://reactive.network' },
-                    { label: 'Bagi-Bagi Repo', href: 'https://github.com/MoriMomo/PaycheckVault' },
+                    { label: 'BAGI-BAGI Repo', href: 'https://github.com/MoriMomo/PaycheckVault' },
                   ],
                 },
                 {
-                  title: 'Verified Contracts',
+                  title: 'Verified Addresses',
                   links: [
-                    { label: 'PaycheckReactive (Lasna)', href: `${CONFIG.lasna.explorer}/address/${CONFIG.lasna.reactiveAddress}` },
-                    { label: 'PaycheckVault (Base)', href: `${CONFIG.baseSepolia.explorer}/address/${CONFIG.baseSepolia.vaultAddress}` },
-                    { label: 'Origin WETH (Sepolia)', href: `${CONFIG.sepolia.explorer}/address/${CONFIG.sepolia.wethAddress}` },
+                    { label: 'BAGI-BAGI Watcher (Lasna)', href: `${CONFIG.lasna.explorer}/address/${CONFIG.lasna.reactiveAddress}` },
+                    { label: 'BAGI-BAGI Vault (Base)', href: `${CONFIG.baseSepolia.explorer}/address/${CONFIG.baseSepolia.vaultAddress}` },
+                    { label: 'Sepolia WETH', href: `${CONFIG.sepolia.explorer}/address/${CONFIG.sepolia.wethAddress}` },
                   ],
                 },
               ]}
-              copyright="© 2026 Bagi-Bagi Protocol. All rights reserved."
+              copyright="© 2026 BAGI-BAGI. All rights reserved."
               legal={[
                 { label: 'Terms of Service', href: '#terms', onClick: (e) => { e.preventDefault(); setLegalModal('terms'); } },
                 { label: 'Privacy Policy', href: '#privacy', onClick: (e) => { e.preventDefault(); setLegalModal('privacy'); } },
