@@ -96,3 +96,13 @@ All latency measurements use `block.timestamp` (`callbackTimestamp - originTimes
 - **50-Iteration Randomized BPS Conservation:** Zero rounding dust leaked across 50 randomized `(stableBps, yieldBps, inflow)` allocations.
 - **Unauthorized Callback / `SYSTEM` Rejection:** Strict `onlyServiceProvider`, `onlyCallbackSender`, and `onlySystem` modifiers verified.
 - **Dust Spam Burst & Invalid BPS Rejection:** 10 consecutive `< 0.01 WETH` transfers emit `0` callbacks; `stableBps + yieldBps > 10000` always reverts.
+
+---
+
+## 7. Submission Summary
+
+- **Repository:** [github.com/MoriMomo/PaycheckVault](https://github.com/MoriMomo/PaycheckVault)
+- **PaycheckReactive (Lasna `5318007`):** `0x58aB359b4aA491C45dd013B580aE0be50Bf4fE14`
+- **PaycheckVault (Base Sepolia `84532`):** `0xed18bC00a1FCa7c227A8575219d0da2B31bef0b3`
+- **Median E2E Latency:** **`2s` (`p50`)** across `15/15` live cross-chain & auto-pull loops
+- **Automated Tests:** **`15/15` passing** (`npm test`) · **Preflight:** `node scripts/preflight.js`

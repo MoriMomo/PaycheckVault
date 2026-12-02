@@ -18,6 +18,7 @@
  * can gate on it.
  */
 
+import "dotenv/config";
 import { ethers } from "ethers";
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -38,10 +39,40 @@ const warn = (m) => console.log(`  ${YELLOW}WARN${RESET}  ${m}`);
 const fail = (m) => console.log(`  ${RED}FAIL${RESET}  ${m}`);
 
 const providers = {
-  sepolia: new ethers.JsonRpcProvider(ADDRESSES.sepolia.rpcUrl),
-  lasna: new ethers.JsonRpcProvider(ADDRESSES.lasna.rpcUrl),
-  baseSepolia: new ethers.JsonRpcProvider(ADDRESSES.baseSepolia.rpcUrl),
+  sepolia: new ethers.JsonRpcProvider(ADDRESSES.sepolia.rpcUrl, ADDRESSES.sepolia.chainId, { staticNetwork: true }),
+  lasna: new ethers.JsonRpcProvider(ADDRESSES.lasna.rpcUrl, ADDRESSES.lasna.chainId, { staticNetwork: true }),
+  baseSepolia: new ethers.JsonRpcProvider(ADDRESSES.baseSepolia.rpcUrl, ADDRESSES.baseSepolia.chainId, { staticNetwork: true }),
 };
+
+async function withRetry(fn, retries = 2) {
+  let lastErr;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (i < retries) await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+  throw lastErr;
+}
+
+async function fetchSepoliaProofFromBlockscout(hash) {
+  const base = "https://eth-sepolia.blockscout.com/api/v2/transactions";
+  const [txRes, logsRes] = await Promise.all([fetch(`${base}/${hash}`), fetch(`${base}/${hash}/logs`)]);
+  if (!txRes.ok || !logsRes.ok) return null;
+  const [txData, logsData] = await Promise.all([txRes.json(), logsRes.json()]);
+  if (!txData?.block_number) return null;
+  return {
+    blockNumber: txData.block_number,
+    status: txData.status === "ok" ? 1 : 0,
+    logs: (logsData.items || []).map((item) => ({
+      address: item.address?.hash || "",
+      topics: (item.topics || []).filter(Boolean),
+      data: item.data || "0x",
+    })),
+  };
+}
 
 let blockingFailures = 0;
 let warnings = 0;
@@ -51,7 +82,7 @@ async function checkGasBalances() {
 
   // Lasna: PaycheckReactive needs REACT to dispatch callbacks
   try {
-    const bal = await providers.lasna.getBalance(ADDRESSES.lasna.reactive);
+    const bal = await withRetry(() => providers.lasna.getBalance(ADDRESSES.lasna.reactive));
     const react = Number(ethers.formatEther(bal));
     const msg = `Lasna PaycheckReactive REACT: ${react.toFixed(4)} (min ${MIN_LASNA_REACT})`;
     if (react >= MIN_LASNA_REACT) pass(msg);
@@ -137,13 +168,22 @@ async function checkReadmeProofs() {
     const provider = providers[network];
     const explorer = ADDRESSES[network].explorer;
     try {
-      const receipt = await provider.getTransactionReceipt(hash);
+      let receipt = await withRetry(() => provider.getTransactionReceipt(hash));
+      if (!receipt && network === "sepolia") {
+        receipt = await fetchSepoliaProofFromBlockscout(hash).catch(() => null);
+      }
       if (receipt && receipt.blockNumber) {
         const status = receipt.status === 1 ? "success" : "reverted";
         const line = `${step} [${network}] block ${receipt.blockNumber} (${status})`;
         const expected = new ethers.Interface([event]);
-        const hasEvent = receipt.logs.some(log => log.address.toLowerCase() === emitter.toLowerCase()
-          && expected.parseLog(log) !== null);
+        const hasEvent = receipt.logs.some((log) => {
+          if (log.address.toLowerCase() !== emitter.toLowerCase()) return false;
+          try {
+            return expected.parseLog(log) !== null;
+          } catch {
+            return false;
+          }
+        });
         if (receipt.status === 1 && hasEvent) pass(line);
         else {
           fail(`${line} — receipt failed or expected event missing`);

@@ -171,7 +171,7 @@ export default function DashboardPage({
   const secondsAgo = Math.max(0, Math.floor((nowMs - (lastUpdated || nowMs)) / 1000));
   const cooldownRemaining =
     lastTriggeredTs > 0
-      ? Math.max(0, cooldownSecs - (Math.floor(nowMs / 1000) - lastTriggeredTs))
+      ? Math.min(cooldownSecs, Math.max(0, cooldownSecs - (Math.floor(nowMs / 1000) - lastTriggeredTs)))
       : 0;
 
   const keepPct = Math.max(0, 100 - stablePct - yieldPct);

@@ -441,18 +441,19 @@ export function useVault({ walletAddress, currentChainId, getEip1193, switchNetw
     [walletAddress, activePreviewAddress]
   );
 
-  // Sync public TVL & user-scoped state; poll every 15s when tab is visible
+  // Sync public TVL & user-scoped state; poll every 2.5s when connected (15s idle)
   useEffect(() => {
     const activeTarget = walletAddress || activePreviewAddress;
     const initTimer = setTimeout(() => {
       fetchProtocolTvl();
       fetchLiveBalances(activeTarget, true);
     }, 0);
+    const intervalMs = walletAddress ? 2500 : 15000;
     const pollTimer = setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
       fetchProtocolTvl();
       if (activeTarget) fetchLiveBalances(activeTarget, false);
-    }, 15000);
+    }, intervalMs);
     return () => {
       clearTimeout(initTimer);
       clearInterval(pollTimer);
