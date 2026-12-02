@@ -112,36 +112,55 @@ export default function LandingPage({
 }) {
   const [copiedKey, setCopiedKey] = useState(null);
   const heroRef = useRef(null);
+  const introRef = useRef(null);
   const logoBadgeRef = useRef(null);
+  const logoDockRef = useRef(null);
 
   useEffect(() => {
     if (!heroRef.current || !logoBadgeRef.current) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
 
+    const getDelta = () => {
+      const badge = logoBadgeRef.current;
+      const dock = logoDockRef.current;
+      if (!badge || !dock) return { x: 0, y: 0 };
+      const b = badge.getBoundingClientRect();
+      const d = dock.getBoundingClientRect();
+      const curX = Number(gsap.getProperty(badge, 'x')) || 0;
+      const curY = Number(gsap.getProperty(badge, 'y')) || 0;
+      return {
+        x: d.left + d.width / 2 - (b.left + b.width / 2) + curX,
+        y: d.top + d.height / 2 - (b.top + b.height / 2) + curY,
+      };
+    };
+
     const mm = gsap.matchMedia();
-    mm.add('(min-width: 768px)', () => {
+    mm.add('(min-width: 1024px)', () => {
       gsap.to(logoBadgeRef.current, {
-        x: '-26vw',
-        scale: 0.85,
-        ease: 'none',
+        x: () => getDelta().x,
+        y: () => getDelta().y,
+        scale: 0.72,
+        ease: 'power1.inOut',
         scrollTrigger: {
           trigger: heroRef.current,
           start: 'top top',
-          end: 'bottom top',
-          scrub: true,
+          endTrigger: introRef.current,
+          end: 'center center',
+          scrub: 0.6,
+          invalidateOnRefresh: true,
         },
       });
     });
-    mm.add('(max-width: 767px)', () => {
+    mm.add('(max-width: 1023px)', () => {
       gsap.to(logoBadgeRef.current, {
-        x: '-14vw',
+        y: 36,
         scale: 0.9,
-        ease: 'none',
+        ease: 'power1.inOut',
         scrollTrigger: {
           trigger: heroRef.current,
           start: 'top top',
           end: 'bottom top',
-          scrub: true,
+          scrub: 0.6,
         },
       });
     });
@@ -164,8 +183,8 @@ export default function LandingPage({
   return (
     <div className="space-y-16 pb-16 bg-black text-[#ededed]">
       {/* 1. FULL-SCREEN MICROSLATS HERO WITH CENTERED LOGO */}
-      <section ref={heroRef} className="relative w-full h-[calc(100vh-3.5rem)] lg:h-screen min-h-[560px] bg-black overflow-hidden">
-        <div className="absolute inset-0 w-full h-full">
+      <section ref={heroRef} className="relative z-20 w-full h-[calc(100vh-3.5rem)] lg:h-screen min-h-[560px] bg-black">
+        <div className="absolute inset-0 w-full h-full overflow-hidden">
           <MicroSlats
             preset="swell"
             color="#9929EA"
@@ -197,7 +216,7 @@ export default function LandingPage({
       </section>
 
       {/* 2. PRODUCT INTRO & LIVE SNAPSHOT */}
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-2">
+      <section ref={introRef} className="max-w-6xl mx-auto px-4 sm:px-6 pt-2">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-4">
@@ -238,7 +257,10 @@ export default function LandingPage({
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 space-y-5">
+            {/* Desktop landing dock for the scrolling BAGI-BAGI logo */}
+            <div ref={logoDockRef} aria-hidden="true" className="hidden lg:flex items-center justify-center h-36" />
+
             {/* Live Protocol TVL & Verified End-to-End Proofs */}
             <div className="bg-[#121016] border border-white/[0.08] rounded-xl p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
